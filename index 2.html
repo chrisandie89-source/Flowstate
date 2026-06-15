@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FlowPilot — Your Day, in Perfect Rhythm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fffdfb;
+    --ink:#201d26;
+    --ink-soft:#544f5c;
+    --ink-faint:#867f8c;
+    --line: rgba(32,29,38,0.09);
+    --pink:#ffd6e6;
+    --magenta:#ff9fc4;
+    --lavender:#ded2ff;
+    --peach:#ffdcc2;
+    --orange:#ffb688;
+    --paper:#fbf8f6;
+
+    --display: "Inter Tight", sans-serif;
+    --serif: "Fraunces", serif;
+    --body: "Inter", sans-serif;
+
+    --container: 1240px;
+    --pad: clamp(24px, 5vw, 64px);
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    font-family: var(--body);
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  img{ max-width:100%; display:block; }
+
+  a{ color: inherit; text-decoration:none; }
+
+  .container{
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 0 var(--pad);
+  }
+
+  /* ---------- Reveal on scroll ---------- */
+  .reveal{
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.9s cubic-bezier(.16,1,.3,1), transform 0.9s cubic-bezier(.16,1,.3,1);
+  }
+  .reveal.is-visible{
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .reveal{ opacity:1; transform:none; transition:none; }
+    *{ animation: none !important; }
+  }
+
+  /* ===================================================================
+     NAVIGATION
+  ==================================================================== */
+  .nav{
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255,253,251,0.78);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav .container{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 84px;
+  }
+  .logo{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.01em;
+  }
+  .logo .mark{
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: conic-gradient(from 200deg, var(--pink), var(--orange), var(--lavender), var(--pink));
+    flex-shrink: 0;
+  }
+  .nav-links{
+    display: flex;
+    gap: 40px;
+    list-style: none;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+  .nav-links a{
+    transition: color 0.25s ease;
+  }
+  .nav-links a:hover{ color: var(--ink); }
+
+  .btn{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--body);
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 12px 24px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(.16,1,.3,1);
+    white-space: nowrap;
+  }
+  .btn-outline{
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    background: transparent;
+  }
+  .btn-outline:hover{
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .btn-filled{
+    background: var(--ink);
+    color: var(--bg);
+    border: 1.5px solid var(--ink);
+  }
+  .btn-filled:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -8px rgba(32,29,38,0.35);
+  }
+  .btn-ghost{
+    border: 1.5px solid var(--line);
+    color: var(--ink);
+    background: rgba(255,255,255,0.6);
+  }
+  .btn-ghost:hover{
+    border-color: var(--ink);
+  }
+
+  @media (max-width: 860px){
+    .nav-links{ display:none; }
+  }
+
+  /* ===================================================================
+     HERO
+  ==================================================================== */
+  .hero{
+    position: relative;
+    padding: clamp(64px, 10vw, 120px) 0 clamp(48px, 8vw, 100px);
+    overflow: hidden;
+  }
+  .hero-grid{
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: clamp(40px, 6vw, 90px);
+    align-items: center;
+  }
+  .hero-eyebrow{
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1.15rem, 1.6vw, 1.45rem);
+    color: var(--ink-soft);
+    margin-bottom: 22px;
+    letter-spacing: 0.01em;
+  }
+  .hero-title{
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(3rem, 6.4vw, 5.4rem);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    margin-bottom: 28px;
+  }
+  .hero-desc{
+    font-size: clamp(1.02rem, 1.2vw, 1.15rem);
+    color: var(--ink-soft);
+    max-width: 460px;
+    margin-bottom: 38px;
+  }
+  .hero-ctas{
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+  .btn-demo{
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.95rem;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .btn-demo .play{
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.3s ease, transform 0.3s ease;
+  }
+  .btn-demo:hover .play{
+    border-color: var(--ink);
+    transform: scale(1.06);
+  }
+  .hero-note{
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hero-note svg{ flex-shrink:0; }
+
+  .hero-visual{
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .hero-visual img{
+    width: min(100%, 380px);
+    border-radius: 28px;
+    filter: drop-shadow(0 40px 70px rgba(32,29,38,0.18));
+    animation: float-phone 8s ease-in-out infinite;
+  }
+  @keyframes float-phone{
+    0%, 100% { transform: translateY(0) rotate(0.4deg); }
+    50% { transform: translateY(-18px) rotate(-0.6deg); }
+  }
+
+  @media (max-width: 940px){
+    .hero-grid{ grid-template-columns: 1fr; text-align: left; }
+    .hero-visual{ order: -1; margin-bottom: 16px; }
+    .hero-visual img{ width: min(100%, 300px); }
+  }
+
+  /* ===================================================================
+     TRUST
+  ==================================================================== */
+  .trust{
+    padding: clamp(40px, 6vw, 70px) 0;
+    text-align: center;
+  }
+  .trust-label{
+    font-size: 0.82rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 44px;
+  }
+  .trust-logos{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(28px, 5vw, 64px);
+    flex-wrap: wrap;
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 1.15rem;
+    color: var(--ink-faint);
+    letter-spacing: -0.01em;
+  }
+  .trust-logos span{
+    transition: color 0.3s ease;
+  }
+  .trust-logos span:hover{ color: var(--ink); }
+
+  /* ===================================================================
+     BENEFITS — editorial spread
+  ==================================================================== */
+  .benefits{
+    padding: clamp(70px, 10vw, 140px) 0;
+    border-top: 1px solid var(--line);
+  }
+  .benefits-top{
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: clamp(40px, 6vw, 100px);
+    margin-bottom: clamp(60px, 8vw, 110px);
+  }
+  .benefits-title{
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(2.4rem, 4.6vw, 4rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+  .benefits-title em{
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+  .benefits-copy{
+    display: flex;
+    align-items: flex-end;
+  }
+  .benefits-copy p{
+    font-size: clamp(1.02rem, 1.2vw, 1.18rem);
+    color: var(--ink-soft);
+    max-width: 420px;
+  }
+  .benefit-cols{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(32px, 4vw, 60px);
+  }
+  .benefit-col{
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+  .benefit-col h3{
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 1.2rem;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+  .benefit-col p{
+    font-size: 0.98rem;
+    color: var(--ink-soft);
+    max-width: 320px;
+  }
+
+  @media (max-width: 860px){
+    .benefits-top, .benefit-cols{ grid-template-columns: 1fr; gap: 28px; }
+    .benefits-copy{ align-items: flex-start; }
+  }
+
+  /* ===================================================================
+     LIFESTYLE SHOWCASE
+  ==================================================================== */
+  .lifestyle{
+    padding: clamp(70px, 10vw, 140px) 0;
+  }
+  .lifestyle-panel{
+    position: relative;
+    border-radius: 32px;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 560px;
+    background: var(--paper);
+  }
+  .lifestyle-copy{
+    position: relative;
+    z-index: 1;
+    padding: clamp(40px, 6vw, 80px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .lifestyle-title{
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(2.2rem, 4.2vw, 3.6rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+  }
+  .lifestyle-title .ser{
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 500;
+    display: block;
+  }
+  .lifestyle-copy p{
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+    max-width: 380px;
+    margin-bottom: 32px;
+  }
+  .lifestyle-link{
+    font-weight: 500;
+    font-size: 0.98rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 4px;
+    transition: gap 0.3s ease;
+  }
+  .lifestyle-link:hover{ gap: 14px; }
+
+  .lifestyle-visual{
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+  }
+  .mood{
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+    aspect-ratio: 4/5;
+    border-radius: 24px;
+    background:
+      radial-gradient(circle at 30% 25%, rgba(255,255,255,0.9), transparent 45%),
+      linear-gradient(150deg, #f2eeea 0%, #e6e0da 100%);
+    box-shadow: 0 30px 60px -20px rgba(32,29,38,0.15);
+    overflow: hidden;
+  }
+  .mood::before{
+    content:"";
+    position:absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, rgba(255,255,255,0.85), transparent 55%);
+  }
+  .mood-quote{
+    position: absolute;
+    bottom: 28px; left: 28px; right: 28px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.3rem;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+
+  @media (max-width: 860px){
+    .lifestyle-panel{ grid-template-columns: 1fr; min-height: auto; }
+    .lifestyle-visual{ order: -1; padding-top: clamp(40px,6vw,80px); }
+    .lifestyle-copy{ padding-top: 0; }
+  }
+
+  /* ===================================================================
+     TESTIMONIALS
+  ==================================================================== */
+  .testimonials{
+    padding: clamp(70px, 10vw, 140px) 0;
+    border-top: 1px solid var(--line);
+  }
+  .section-head{
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto clamp(50px, 7vw, 90px);
+  }
+  .section-head .eyebrow{
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.2rem;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+  }
+  .section-head h2{
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    letter-spacing: -0.02em;
+  }
+  .testi-grid{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(28px, 4vw, 50px);
+  }
+  .testi{
+    padding: 36px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .testi blockquote{
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.3rem;
+    line-height: 1.5;
+    margin-bottom: 28px;
+  }
+  .testi cite{
+    display: block;
+    font-style: normal;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+  .testi cite .name{
+    font-weight: 600;
+    color: var(--ink);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  @media (max-width: 860px){
+    .testi-grid{ grid-template-columns: 1fr; gap: 36px; }
+  }
+
+  /* ===================================================================
+     PRICING
+  ==================================================================== */
+  .pricing{
+    padding: clamp(70px, 10vw, 140px) 0;
+    border-top: 1px solid var(--line);
+  }
+  .pricing-grid{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(24px, 3vw, 32px);
+    align-items: stretch;
+  }
+  .price-card{
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: clamp(32px, 4vw, 44px);
+    display: flex;
+    flex-direction: column;
+  }
+  .price-card.is-featured{
+    border: 1.5px solid var(--ink);
+    background: var(--bg);
+    box-shadow: 0 28px 60px -30px rgba(32,29,38,0.28);
+    transform: translateY(-8px);
+  }
+  .price-tier{
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 1.15rem;
+    margin-bottom: 6px;
+  }
+  .price-tag{
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(2.2rem, 3.4vw, 2.8rem);
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+  .price-tag span{
+    font-family: var(--body);
+    font-weight: 500;
+    font-size: 1rem;
+    color: var(--ink-soft);
+  }
+  .price-desc{
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    margin-bottom: 28px;
+  }
+  .price-features{
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 36px;
+    flex-grow: 1;
+  }
+  .price-features li{
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+  .price-features svg{ flex-shrink:0; margin-top: 3px; }
+  .price-card .btn{
+    width: 100%;
+    justify-content: center;
+  }
+
+  @media (max-width: 860px){
+    .pricing-grid{ grid-template-columns: 1fr; }
+    .price-card.is-featured{ transform: none; }
+  }
+
+  /* ===================================================================
+     FINAL CTA
+  ==================================================================== */
+  .final-cta{
+    position: relative;
+    margin: 0 var(--pad) clamp(40px,6vw,80px);
+    border-radius: 32px;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    padding: clamp(80px, 14vw, 160px) clamp(24px, 5vw, 64px);
+    text-align: center;
+    background: var(--paper);
+  }
+  .final-cta-inner{
+    position: relative;
+    z-index: 1;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .final-cta h2{
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    margin-bottom: 22px;
+  }
+  .final-cta p{
+    font-size: clamp(1rem, 1.3vw, 1.18rem);
+    color: var(--ink-soft);
+    margin-bottom: 40px;
+  }
+
+  /* ===================================================================
+     FOOTER
+  ==================================================================== */
+  .footer{
+    border-top: 1px solid var(--line);
+    padding: clamp(36px, 5vw, 56px) 0;
+  }
+  .footer .container{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .footer-links{
+    display: flex;
+    gap: 28px;
+    list-style: none;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+  .footer small{
+    color: var(--ink-faint);
+    font-size: 0.85rem;
+  }
+</style>
+</head>
+<body>
+
+  <!-- ============ NAVIGATION ============ -->
+  <header class="nav">
+    <div class="container">
+      <div class="logo">
+        <span class="mark" aria-hidden="true"></span>
+        FlowPilot
+      </div>
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#solutions">Solutions</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ul>
+      <a href="#" class="btn btn-outline">Start Free Trial →</a>
+    </div>
+  </header>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="hero-eyebrow">Your Day, in Perfect Rhythm.</p>
+        <h1 class="hero-title">Work Smarter,<br>Not Harder</h1>
+        <p class="hero-desc">FlowPilot is the AI-powered productivity platform that helps teams organize work, eliminate distractions, and focus on what matters most.</p>
+        <div class="hero-ctas">
+          <a href="#" class="btn btn-filled">Start Free Trial</a>
+          <a href="#" class="btn-demo">
+            <span class="play">
+              <svg width="12" height="14" viewBox="0 0 12 14" fill="none"><path d="M1 1.2C1 0.5 1.7 0.1 2.3 0.5L10.6 5.8C11.2 6.2 11.2 7.1 10.6 7.5L2.3 12.8C1.7 13.2 1 12.8 1 12.1V1.2Z" fill="currentColor"/></svg>
+            </span>
+            Watch Demo
+          </a>
+        </div>
+        <p class="hero-note">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.7L13 4.5" stroke="#544f5c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          No credit card required
+        </p>
+      </div>
+      <div class="hero-visual">
+        <img src="hero-app.png" alt="FlowPilot app on a phone showing today's schedule and project progress" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TRUST ============ -->
+  <section class="trust">
+    <div class="container reveal">
+      <p class="trust-label">Trusted by modern teams</p>
+      <div class="trust-logos">
+        <span>Northline</span>
+        <span>Solace&nbsp;Studio</span>
+        <span>Aura&nbsp;Collective</span>
+        <span>Meridian</span>
+        <span>Vesper&nbsp;&amp;&nbsp;Co.</span>
+        <span>Aldermere</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BENEFITS ============ -->
+  <section class="benefits" id="features">
+    <div class="container">
+      <div class="benefits-top">
+        <h2 class="benefits-title reveal">Designed to Help You Do More<br>With <em>Less Stress</em></h2>
+        <div class="benefits-copy reveal">
+          <p>FlowPilot combines AI intelligence with intuitive productivity tools to help modern teams stay aligned, focused, and efficient.</p>
+        </div>
+      </div>
+      <div class="benefit-cols">
+        <div class="benefit-col reveal">
+          <h3>Smart Task Management</h3>
+          <p>Create, organize, and prioritize work effortlessly.</p>
+        </div>
+        <div class="benefit-col reveal">
+          <h3>Integrated Calendar</h3>
+          <p>Keep projects and schedules connected.</p>
+        </div>
+        <div class="benefit-col reveal">
+          <h3>Focus Mode</h3>
+          <p>Reduce distractions and protect deep work sessions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LIFESTYLE SHOWCASE ============ -->
+  <section class="lifestyle" id="solutions">
+    <div class="container">
+      <div class="lifestyle-panel reveal">
+        <div class="lifestyle-copy">
+          <h2 class="lifestyle-title">Stay Focused.<br>Stay in Flow.<span class="ser">Let AI Handle the Rest.</span></h2>
+          <p>FlowPilot quietly organizes tasks, priorities, and schedules so your team can focus on meaningful work.</p>
+          <a href="#" class="lifestyle-link">Explore Features →</a>
+        </div>
+        <div class="lifestyle-visual">
+          <div class="mood">
+            <p class="mood-quote">"The quiet hours are where the best work happens."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TESTIMONIALS ============ -->
+  <section class="testimonials">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">What teams are saying</p>
+        <h2>A Calmer Way to Work</h2>
+      </div>
+      <div class="testi-grid">
+        <div class="testi reveal">
+          <blockquote>"FlowPilot replaced four separate tools for our team."</blockquote>
+          <cite><span class="name">Sarah Kim</span>COO, BrightScale</cite>
+        </div>
+        <div class="testi reveal">
+          <blockquote>"It finally feels like our calendar and our to-do list agree with each other."</blockquote>
+          <cite><span class="name">Marcus Lee</span>Head of Ops, Northline</cite>
+        </div>
+        <div class="testi reveal">
+          <blockquote>"Focus Mode gave my team back two hours a day. That's not an exaggeration."</blockquote>
+          <cite><span class="name">Priya Anand</span>Founder, Aura Collective</cite>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRICING ============ -->
+  <section class="pricing" id="pricing">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">Simple, honest pricing</p>
+        <h2>Plans for Every Stage</h2>
+      </div>
+      <div class="pricing-grid">
+        <div class="price-card reveal">
+          <p class="price-tier">Starter</p>
+          <p class="price-tag">$19<span>/month</span></p>
+          <p class="price-desc">For individuals and freelancers.</p>
+          <ul class="price-features">
+            <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.7L13 4.5" stroke="#201d26" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Smart task management</li>
+            <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.7L13 4.5" stroke="#201d26" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Personal calendar sync</li>
+            <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.7L13 4.5" stroke="#201d26" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Focus Mode</li>
+            <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.7L13 4.5" stroke="#201d26" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Email support</li>
+          </ul>
+          <a href="#" class="btn btn-ghost">Start Free Trial</a>
+        </div>
+        <div class="price-card is-featured reveal">
+          <p class="price-tier">Pro</p>
+          <p class="price-tag">$49<span>/month</span></p>
+          <p class="price-desc">For growing teams.</p>
+          <ul class="price-features">
+            <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.7L13 4.5" stroke="#201d26" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in Starter</li>
+            <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.7L13 4.5" stroke="#201d26" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Shared team calendars</li>
+            <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.7L13 4.5" stroke="#201d26" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>AI prioritization &amp; insights</li>
+            <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.7L13 4.5" stroke="#201d26" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Priority support</li>
+          </ul>
+          <a href="#" class="btn btn-filled">Start Free Trial</a>
+        </div>
+        <div class="price-card reveal">
+          <p class="price-tier">Enterprise</p>
+          <p class="price-tag">Custom</p>
+          <p class="price-desc">For large organizations.</p>
+          <ul class="price-features">
+            <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.7L13 4.5" stroke="#201d26" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in Pro</li>
+            <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.7L13 4.5" stroke="#201d26" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Advanced security &amp; SSO</li>
+            <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.7L13 4.5" stroke="#201d26" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Dedicated success manager</li>
+            <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.7L13 4.5" stroke="#201d26" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Custom onboarding</li>
+          </ul>
+          <a href="#" class="btn btn-ghost">Contact Sales</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FINAL CTA ============ -->
+  <section class="final-cta" id="resources">
+    <div class="final-cta-inner reveal">
+      <h2>Your Best Work Starts Here.</h2>
+      <p>Join thousands of teams creating more, stressing less, and staying focused with FlowPilot.</p>
+      <a href="#" class="btn btn-filled">Start Free Trial →</a>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="logo">
+        <span class="mark" aria-hidden="true"></span>
+        FlowPilot
+      </div>
+      <ul class="footer-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#solutions">Solutions</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ul>
+      <small>© 2026 FlowPilot. All rights reserved.</small>
+    </div>
+  </footer>
+
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
